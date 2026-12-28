@@ -5,3 +5,9 @@ dist
 ppt/
 *.ppt
 *.pptx
+videos/audio/
+videos/media/
+videos/output/
+*.mp4
+*.mp3
+__pycache__/
