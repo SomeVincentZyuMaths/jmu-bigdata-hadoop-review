@@ -12,6 +12,7 @@ import { GlossaryCard } from '../../components/GlossaryCard';
 import { IndustrialSourceCard } from '../../components/IndustrialSourceCard';
 import { NotebookCard } from '../../components/NotebookCard';
 import { PptQaSection } from '../../components/PptQaSection';
+import { NosqlCloudGuide, PallasBotRealCaseCard } from '../../components/labs/NosqlCloudGuide';
 import { SourceBadge } from '../../components/SourceBadge';
 
 const COMPARE_ROWS: CompareRow[] = [
@@ -259,6 +260,10 @@ export const Ch05Page: React.FC<ChapterPageProps> = ({
         prevChapter={{ route: 'ch04', label: '第 4 章 · HBase' }}
         nextChapter={{ route: 'ch07', label: '第 7 章 · MapReduce' }}
         onNavigate={onNavigate}
+        itemWidgets={{
+          'c5-1': <NosqlCloudGuide />,
+          'c5-5': <PallasBotRealCaseCard />,
+        }}
       />
     </div>
   );
