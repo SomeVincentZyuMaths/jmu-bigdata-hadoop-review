@@ -13,6 +13,7 @@ import { IndustrialSourceCard } from '../../components/IndustrialSourceCard';
 import { NotebookCard } from '../../components/NotebookCard';
 import { PptQaSection } from '../../components/PptQaSection';
 import { HbaseMorphAnimation } from '../../components/labs/HbaseMorphAnimation';
+import { HbaseQ5Guide, HbaseQ6Guide } from '../../components/labs/HbaseQaGuides';
 
 const COMPARE_ROWS: CompareRow[] = [
   {
@@ -288,7 +289,11 @@ export const Ch04Page: React.FC<ChapterPageProps> = ({
         prevChapter={{ route: 'ch03', label: '第 3 章 · HDFS' }}
         nextChapter={{ route: 'ch05', label: '第 5 章 · NoSQL 数据库' }}
         onNavigate={onNavigate}
-        itemWidgets={{ 'c4-1': <HbaseMorphAnimation /> }}
+        itemWidgets={{
+          'c4-1': <HbaseMorphAnimation />,
+          'c4-5': <HbaseQ5Guide />,
+          'c4-6': <HbaseQ6Guide />,
+        }}
       />
     </div>
   );
