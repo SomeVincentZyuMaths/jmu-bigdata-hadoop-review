@@ -29,6 +29,8 @@ interface PptQaSectionProps {
   prevChapter?: { route: AppRoute; label: string };
   nextChapter?: { route: AppRoute; label: string };
   onNavigate: (r: AppRoute) => void;
+  /** 可选：针对某道题嵌入的专属交互动画或图解 */
+  itemWidgets?: Record<string, React.ReactNode>;
 }
 
 export const PptQaSection: React.FC<PptQaSectionProps> = ({
@@ -40,6 +42,7 @@ export const PptQaSection: React.FC<PptQaSectionProps> = ({
   prevChapter,
   nextChapter,
   onNavigate,
+  itemWidgets,
 }) => {
   const items = PPT_QA_BY_CHAPTER[chapter.id as ChapterId] ?? [];
   const [collapsedIds, setCollapsedIds] = useState<Record<string, boolean>>({});
@@ -298,6 +301,9 @@ export const PptQaSection: React.FC<PptQaSectionProps> = ({
                         </span>
                       ))}
                     </div>
+
+                    {/* 该题专属交互动画 / 图解 */}
+                    {itemWidgets?.[item.id]}
 
                     {/* 小白直觉提示（novice 模式醒目展示，exam 模式轻量化辅助） */}
                     {studyMode === 'novice' && (
