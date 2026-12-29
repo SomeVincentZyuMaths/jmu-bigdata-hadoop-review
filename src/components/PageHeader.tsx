@@ -1,11 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   ArrowLeft,
   CheckCircle2,
   ChevronDown,
   Circle,
   HelpCircle,
-  Lightbulb,
   ListChecks,
 } from 'lucide-react';
 import type { ChapterMeta } from '../data/chapters';
@@ -13,6 +12,7 @@ import type { MasteryStatus } from '../hooks/useProgress';
 import type { StudyMode } from '../hooks/useStudyMode';
 import { SourceBadge } from './SourceBadge';
 import { ChapterVideoBox } from './ChapterVideoBox';
+import { SceneAnalogyCard } from './SceneAnalogyCard';
 
 interface PageHeaderProps {
   chapter: ChapterMeta;
@@ -37,13 +37,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   cycleStatus,
   onBackHub,
 }) => {
-  const [openAnalogy, setOpenAnalogy] = useState(studyMode === 'novice');
   const [openChecklist, setOpenChecklist] = useState(false);
-
-  useEffect(() => {
-    if (studyMode === 'novice') setOpenAnalogy(true);
-    if (studyMode === 'oneliner') setOpenAnalogy(false);
-  }, [studyMode]);
 
   const doneCount = chapter.examPoints.filter((p) => getStatus(p.id) === 'done').length;
   const fuzzyCount = chapter.examPoints.filter((p) => getStatus(p.id) === 'fuzzy').length;
@@ -152,31 +146,13 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
         </button>
       </div>
 
-      {/* 纯小白生活比喻 */}
-      <div className="no-print overflow-hidden rounded-2xl border border-amber-200/80 bg-amber-50/60 dark:border-amber-900/50 dark:bg-amber-950/20">
-        <button
-          type="button"
-          onClick={() => setOpenAnalogy((v) => !v)}
-          className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-amber-100/50 dark:hover:bg-amber-900/20"
-        >
-          <span className="flex items-center gap-2 text-xs font-semibold text-amber-800 sm:text-sm dark:text-amber-300">
-            <Lightbulb className="h-4 w-4 shrink-0" />
-            纯小白生活比喻：{analogyTitle}
-          </span>
-          <ChevronDown
-            className={`h-4 w-4 shrink-0 text-amber-700 transition-transform duration-200 dark:text-amber-300 ${
-              openAnalogy ? 'rotate-180' : ''
-            }`}
-          />
-        </button>
-        <div className="accordion-panel" data-open={openAnalogy ? 'true' : 'false'}>
-          <div className="accordion-inner">
-            <div className="border-t border-amber-200/60 px-4 py-3 text-sm leading-relaxed text-slate-700 dark:border-amber-900/40 dark:text-slate-300">
-              {analogyBody}
-            </div>
-          </div>
-        </div>
-      </div>
+      {/* 三世界观场景类比器（超级图书馆 / BTube 视频平台 / 科幻 MC 元宇宙） */}
+      <SceneAnalogyCard
+        chapterId={chapter.id}
+        studyMode={studyMode}
+        fallbackTitle={analogyTitle}
+        fallbackBody={analogyBody}
+      />
 
       {/* 本章 Manim 讲解视频内嵌播放 */}
       <ChapterVideoBox title={`${chapter.code} · ${chapter.shortTitle}`} videoUrl={chapter.videoUrl} />

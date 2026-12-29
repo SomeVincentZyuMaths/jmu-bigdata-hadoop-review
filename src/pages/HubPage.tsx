@@ -17,6 +17,7 @@ import { ALL_EXAM_POINTS, CHAPTERS, type AppRoute } from '../data/chapters';
 import { QUIZZES } from '../data/quizzes';
 import type { MasteryStatus } from '../hooks/useProgress';
 import type { QuizRecord } from '../hooks/useQuizStore';
+import { WorldviewPuzzleCard } from '../components/WorldviewPuzzleCard';
 
 interface HubPageProps {
   onNavigate: (r: AppRoute) => void;
@@ -297,6 +298,9 @@ export const HubPage: React.FC<HubPageProps> = ({
           })}
         </div>
       </section>
+
+      {/* 全书 7 章世界观全景拼图 */}
+      <WorldviewPuzzleCard onNavigate={onNavigate} />
 
       {/* 45 条全量 PPT 考点通关打卡（支持一键直达章节） */}
       <section className="mt-10 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/70">
