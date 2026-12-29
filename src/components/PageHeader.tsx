@@ -11,6 +11,7 @@ import type { ChapterMeta } from '../data/chapters';
 import type { MasteryStatus } from '../hooks/useProgress';
 import type { StudyMode } from '../hooks/useStudyMode';
 import { SourceBadge } from './SourceBadge';
+import { GLOSSARY } from '../data/glossary';
 import { ChapterVideoBox } from './ChapterVideoBox';
 import { SceneAnalogyCard } from './SceneAnalogyCard';
 
@@ -135,6 +136,14 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
         >
           <span className="rounded bg-amber-600 px-1.5 py-0.5 font-mono text-[10px] text-white">03</span>
           总结与手写笔记
+        </button>
+        <button
+          type="button"
+          onClick={() => scrollTo('sec-glossary')}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-violet-200 bg-violet-50 px-3.5 py-2 text-xs font-semibold text-violet-800 transition hover:bg-violet-100 dark:border-violet-800/70 dark:bg-violet-950/50 dark:text-violet-200 dark:hover:bg-violet-900/60"
+        >
+          <span className="rounded bg-violet-600 px-1.5 py-0.5 font-mono text-[10px] text-white">词典</span>
+          专有名词/缩写（{GLOSSARY[chapter.id]?.length ?? 0}）
         </button>
         <button
           type="button"
