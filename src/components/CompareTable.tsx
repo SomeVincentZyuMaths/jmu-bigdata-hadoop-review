@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 export interface CompareRow {
   topic: string;
@@ -14,6 +14,10 @@ interface CompareTableProps {
 
 export const CompareTable: React.FC<CompareTableProps> = ({ rows, recallMode }) => {
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    if (!recallMode) setRevealed({});
+  }, [recallMode]);
 
   const toggleCell = (key: string) => {
     setRevealed((prev) => ({ ...prev, [key]: !prev[key] }));

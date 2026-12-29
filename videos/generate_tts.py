@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""使用 edge-tts 批量生成 7 章大数据期末复习讲解音频，并用 ffprobe 记录精确时长。"""
+"""v3.0 紧凑短分镜全覆盖版：每段 6~9.5s 精准对拍，消除死屏，补全所有 PPT 细项考点。"""
 
 from __future__ import annotations
 
@@ -10,44 +10,53 @@ from pathlib import Path
 import edge_tts
 
 VOICE = "zh-CN-XiaoxiaoNeural"
-RATE = "+8%"
+RATE = "+12%"
 
 SCRIPTS: dict[str, list[tuple[str, str]]] = {
     "ch01": [
-        ("s1", "欢迎来到大数据期末速通第一章：大数据概论。首先记住必考的4V特征：数据量大、处理速度快、数据类型多，还有最容易写错的价值密度低，但总价值很高。"),
-        ("s2", "大数据应用分为四个层面，从下往上依次是：数据采集与预处理、存储与管理、计算与分析，最后是应用与可视化。"),
-        ("s3", "最后记住物联网、云计算和大数据的关系：物联网像感官负责采集数据，云计算像骨架提供弹性算力与存储，大数据像大脑挖掘最终价值。"),
+        ("s1", "第一章大数据概论。三次浪潮记年份：一九八零PC解决信息处理，一九九五互联网解决信息传输，二零一零大数据应对信息爆炸。"),
+        ("s2", "背后是三大技术支撑：存储容量增加、CPU能力提升、网络带宽增加；数据产生历经运营式、用户原创和感知式三阶段。"),
+        ("s3", "必考4V看动画：Volume冲向PB与ZB，Velocity遵循一秒定律，Variety混杂三类数据，Value价值密度低但总价极高！"),
+        ("s4", "大数据应用四大层面自底向上：采集预处理、存储管理、分析挖掘可视化，还有教材强调的数据安全与隐私保护！"),
+        ("s5", "四大计算模式同屏看：批处理整吞离线，流计算毫秒响应，图计算遍历社交关系，查询分析提供秒级交互SQL。"),
+        ("s6", "最后记三者关系：物联网是感官采数据，云计算提供IaaS、PaaS、SaaS弹性骨架，大数据是大脑挖掘决策价值。"),
     ],
     "ch03": [
-        ("s1", "第三章，分布式文件系统HDFS。它会把超大文件切成固定大小的数据块，比如三百二十兆文件按一百二十八兆切，分成B0、B1和六十四兆的B2，而且最后一块不浪费空间。"),
-        ("s2", "为了容错，HDFS默认保存三份副本。机架感知策略是：第一份放本地节点，第二份放不同机架，第三份放与第二份同机架的另一节点，既防整架断电又省带宽。"),
-        ("s3", "高频易错点：第二名称节点SNN不是热备！它定期把名称节点的镜像FsImage和编辑日志EditLog拉走，在内存合并成新快照后发回，防止日志无限膨胀。"),
+        ("s1", "第三章HDFS。激光刀把三百二十兆文件按一百二十八兆切出B0、B1和六十四兆的B2，最后一块不浪费空间，最小化寻址开销。"),
+        ("s2", "冗余存储三大优点：加快传输、易检错、保可靠。写入按六十四KB切包沿顶部弧线走Pipeline，下游落盘反向回传ACK确认。"),
+        ("s3", "读取遵循就近原则：NameNode按网络拓扑距离零、二、四、六排序，优先从同节点或同机架的健康副本读取。"),
+        ("s4", "高频陷阱：SNN绝不是热备！它定期把旧镜像FsImage和膨胀的EditLog拉到内存合并，再传回新快照缩短重启时间。"),
+        ("s5", "三种故障演练：数据节点断心跳，立即克隆补齐三副本；坏块校验和报错，改读健康副本；名称节点故障靠冷备或HA秒切！"),
     ],
     "ch04": [
-        ("s1", "第四章，分布式数据库HBase。在概念视图里它像一张稀疏大宽表，空单元格完全不占空间；而底层物理视图是按列族分开存储的。"),
-        ("s2", "定位任意一个单元格需要四维坐标：行键RowKey、列族、列限定符和时间戳。记住，所有行按行键字典序排列。"),
-        ("s3", "教材经典三层寻址路径是：客户端先问ZooKeeper找到ROOT表，再查META表，最后直连目标RegionServer。每层能存二的十七次方项，总共能索引二的三十四次方个Region。"),
-        ("s4", "写入路径记住四步：先顺序写预写日志HLog防丢失，再写内存MemStore立刻返回；内存满后刷新成只读StoreFile，文件多了再合并清理。"),
+        ("s1", "第四章HBase。与传统库六维不同：无类型字节数组、简单操作无Join、列族存储、RowKey字典序、多版本保留和横向扩展。"),
+        ("s2", "概念视图空单元格直接蒸发，非空值按列族飞入info和score两个独立物理表，面向列存储省IO且压缩比极高！"),
+        ("s3", "精确定位靠四维坐标：行键RowKey、列族、列限定符和六十四位降序时间戳，四箭交汇锁定唯一值九十五。"),
+        ("s4", "三层寻址不经HMaster！客户端问ZK找ROOT表，再查META表并缓存，直连RegionServer，最大索引二的三十四次方个Region！"),
+        ("s5", "写入采用LSM-Tree：前台先顺序追加共享HLog，再写MemStore立刻返回；内存满后后台Flush成StoreFile再Compaction合并。"),
     ],
     "ch05": [
-        ("s1", "第五章，NoSQL数据库。面对Web2.0的高并发和海量数据，传统关系库力不从心。记住CAP定理：一致性C、可用性A、分区容错性P，分布式系统最多三选二。"),
-        ("s2", "因为网络分区P客观存在，工程上主要在CP和AP之间权衡：比如HBase和ZooKeeper选CP保强一致，而Cassandra和Dynamo选AP保高可用并追求BASE最终一致性。"),
-        ("s3", "四大NoSQL类型必背：键值型Redis、列族型HBase、文档型MongoDB，以及擅长社交关系遍历的图数据库Neo4j。"),
+        ("s1", "第五章NoSQL。传统库的强事务锁、严格实时性、多表Join和固定模式拖垮Web2.0，NoSQL靠水平扩展、灵活模型和云融合破局。"),
+        ("s2", "CAP定理最多三选二：单机关系库属CA；分布式必有网络分区P！看闪电断开网线，CP阵营如HBase宁可报五零三拒绝服务也保一致。"),
+        ("s3", "AP阵营如Cassandra先返旧值x等于一进入软状态，网线恢复绿色脉冲同步为二，这就是BASE：基本可用、软状态、最终一致。"),
+        ("s4", "四大NoSQL速记：键值Redis极速缓存，列族HBase存稀疏日志，文档MongoDB存灵活JSON，图库Neo4j专攻社交多跳遍历。"),
     ],
     "ch07": [
-        ("s1", "第七章，分布式计算框架MapReduce。核心口诀叫计算向数据靠拢：把几KB代码发到数据所在节点运行，比跨网络搬运海量数据快得多。"),
-        ("s2", "来看词频统计WordCount流程：Map把文本拆成键值对，如果开启Combiner本地归并，就能在Map端先把相同单词合并，跨网络传输量瞬间从八条压到五条！"),
-        ("s3", "接着经过Shuffle分区排序汇总，交给Reduce算出最终总数。记住：Combiner不改变WordCount最终结果，但不能直接拿来求平均值。"),
+        ("s1", "第七章MapReduce。核心思想计算向数据靠拢：上轨搬PB数据跨网堵死，下轨传几KB代码到数据节点本地运行又快又省！"),
+        ("s2", "函数签名全程键值对：Map把行文本拆出八颗彩色词频胶囊，开启Combiner本地同色吸附融合，跨网瞬间从八条压到五条！"),
+        ("s3", "Map端百兆缓冲八十溢写、分区排序合并，Reduce端拉取归并算出总词频；注意陷阱：求均值开Combiner会把四点零错算成四点五！"),
+        ("s4", "必考关系自然连接：Map以公共属性B为Key打上R和S标签，Shuffle聚合同键，Reduce两两配对，单边键Key等于三打叉丢弃！"),
     ],
     "ch09": [
-        ("s1", "第九章，内存计算框架Spark。传统MapReduce每步都要把中间结果写回硬盘，慢如蜗牛；Spark用内存RDD和有向无环图DAG，让迭代计算快十到一百倍。"),
-        ("s2", "重点考点：RDD转换操作如map、filter、reduceByKey都是惰性的，只画DAG血缘不干活；直到遇到collect或count等行动操作，才真正触发执行。"),
-        ("s3", "DAG怎么划分阶段Stage？从后往前倒推，窄依赖合并在同一Stage流水线执行，每遇到一个触发Shuffle的宽依赖，就一刀切开划分出新的Stage。"),
+        ("s1", "第九章Spark。看竞速：上轨MapReduce反复掉进HDFS磁盘泥潭，下轨Spark靠内存RDD、DAG和多线程复用JVM快十到一百倍！"),
+        ("s2", "生态五件套记牢：底层Spark Core提供RDD血缘容错，上方托起Spark SQL、Streaming、MLlib机器学习和GraphX图计算。"),
+        ("s3", "算子必考区别：左侧map、filter、reduceByKey都是惰性虚线不干活，右侧点到行动操作如collect和易混的reduce瞬间触发执行！"),
+        ("s4", "看分区连线切Stage：窄依赖一对一平行绿线，宽依赖交叉Shuffle红网。Action后金色框从右向左倒推，遇宽依赖一刀切开两个Stage！"),
     ],
     "ch10": [
-        ("s1", "第十章，实时流计算。流数据持续快速到达、长度无界且价值随时间迅速衰减。MapReduce先存后算延迟太高，完全不适合风控告警等实时场景。"),
-        ("s2", "流计算一般流程分四步：实时数据采集、消息队列Kafka削峰缓冲、流计算引擎实时处理，最后写入存储或大屏告警。"),
-        ("s3", "两大经典框架对比：Storm是纯流逐条处理，Spout喷数据、Bolt做计算，延迟毫秒级；Spark Streaming则把流切成极小时间片的微批DStream，吞吐更高。"),
+        ("s1", "第十章流计算。流数据持续无界、乱序且价值速衰。看盗刷双轨：批处理先存后算太慢钱早转走，常驻流计算百毫秒拦截！"),
+        ("s2", "对比批流五维记住：静态有界对动态无界，先存后算对边来边算。流程三阶段加Kafka缓冲，突发波峰立刻被削平为匀速流！"),
+        ("s3", "最后同屏看两大框架：上轨Storm由Nimbus调度、Spout喷单条Tuple毫秒穿Bolt；下轨Spark Streaming微批切RDD成DStream吞吐更高！"),
     ],
 }
 
@@ -78,6 +87,8 @@ async def main() -> None:
     base = Path(__file__).resolve().parent
     audio_dir = base / "audio"
     audio_dir.mkdir(parents=True, exist_ok=True)
+    for old in audio_dir.glob("*.mp3"):
+        old.unlink()
 
     tasks = []
     items = []
@@ -95,7 +106,7 @@ async def main() -> None:
         manifest.setdefault(ch, []).append(
             {
                 "id": seg_id,
-                "file": str(p),
+                "file": p.name,
                 "duration": round(dur, 3),
                 "text": text,
             }
@@ -106,8 +117,8 @@ async def main() -> None:
         json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     for ch, segs in manifest.items():
-        total = sum(float(s["duration"]) for s in segs)
-        print(f"{ch}: {len(segs)} segments, total {total:.1f}s")
+        durs = [float(s["duration"]) for s in segs]
+        print(f"{ch}: {len(segs)} segs, max={max(durs):.1f}s, total={sum(durs):.1f}s")
 
 
 if __name__ == "__main__":

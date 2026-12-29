@@ -67,7 +67,7 @@ export const GLOSSARY: Record<'ch01' | 'ch03' | 'ch04' | 'ch05' | 'ch07' | 'ch09
       term: 'Replication Factor',
       fullEn: 'Replication Factor (default = 3)',
       zhMeaning: '冗余复制因子（默认 3 副本）',
-      tip: '存放口诀：本地节点 1 份 + 同机架另一节点（或不同机架）分散存放，兼顾容错与带宽',
+      tip: 'Hadoop 官方：第1份本地节点 → 第2份不同机架 → 第3份与第2份同机架另一节点（部分教材印刷版写第3份与第1份同机架，答题按课堂课件口径说明）',
     },
   ],
   ch04: [

@@ -1,17 +1,17 @@
 import React from 'react';
+import { CHAPTERS } from '../../data/chapters';
+import { GLOSSARY } from '../../data/glossary';
+import type { ChapterPageProps } from '../../types/chapterPageProps';
 import { PageHeader } from '../../components/PageHeader';
 import { StreamingLabs } from '../../components/labs/StreamingLabs';
+import { StudyModeCard } from '../../components/StudyModeCard';
 import { AnswerCopyCard } from '../../components/AnswerCopyCard';
+import { ChapterQuizCard } from '../../components/ChapterQuizCard';
 import { CompareTable, type CompareRow } from '../../components/CompareTable';
 import { GlossaryCard } from '../../components/GlossaryCard';
 import { IndustrialSourceCard } from '../../components/IndustrialSourceCard';
 import { NotebookCard } from '../../components/NotebookCard';
-import { GLOSSARY } from '../../data/glossary';
-
-interface Ch10PageProps {
-  onBackHub: () => void;
-  recallMode: boolean;
-}
+import { SourceBadge } from '../../components/SourceBadge';
 
 const COMPARE_ROWS: CompareRow[] = [
   {
@@ -29,21 +29,47 @@ const COMPARE_ROWS: CompareRow[] = [
   {
     topic: '代表框架',
     analogy: '流水线工人逐件加工（Storm）vs 每秒凑一小箱（Spark Streaming）',
-    exam: 'Storm（纯流、Spout/Bolt、毫秒级）；Spark Streaming（微批、DStream、高吞吐）',
+    exam: 'Storm（纯流、Spout/Bolt、Nimbus/Supervisor）；Spark Streaming（微批、DStream、滑动窗口）',
     industry: '新项目基本不再选 Storm，主流实时计算引擎已收敛到 Apache Flink',
   },
 ];
 
-export const Ch10Page: React.FC<Ch10PageProps> = ({ onBackHub, recallMode }) => {
+const BATCH_VS_STREAM = [
+  ['数据特征', '静态的、有界的历史数据集', '动态的、持续到达的无界数据流'],
+  ['处理方式', '先存储（落盘 HDFS）后计算', '数据边到达边在内存中实时计算'],
+  ['响应时效', '高延迟（分钟 ~ 小时级）、高吞吐', '极低延迟（毫秒 ~ 秒级）'],
+  ['存储关注', '全量持久化保存、重视单条精确完整性', '不十分关注全量存、重整体趋势与实时价值'],
+  ['典型场景', '年度账单、离线数据仓库、月度报表', '信用卡防盗刷、双十一大屏、实时交通路况'],
+];
+
+export const Ch10Page: React.FC<ChapterPageProps> = ({
+  onNavigate,
+  recallMode,
+  studyMode,
+  onStudyModeChange,
+  getStatus,
+  cycleStatus,
+  setStatus,
+  quizRecords,
+  onSubmitObjective,
+  onSubmitShortSelf,
+  onToggleFlag,
+  onResetChapterQuiz,
+}) => {
+  const chapter = CHAPTERS.find((c) => c.id === 'ch10')!;
+
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
       <PageHeader
-        chapterCode="第 10 章"
-        title="实时流计算框架"
-        subtitle="对应 PPT 第 7 页全部复习要点：流数据特点、传统批处理与流计算的区别、MapReduce 为何不适用流计算、一般处理流程、Storm 与 Spark Streaming。"
+        chapter={chapter}
+        subtitle="完整覆盖 PPT 第 7 页全部 5 条考点：流数据 5 大完整特点、传统批处理与流计算 5 维不同、MapReduce 为何不适用流计算、一般处理流程（教材 3 阶段 + 工程 4 步）、Storm 架构与 Spark Streaming 微批/窗口。"
         analogyTitle="为什么“刷信用卡防盗刷”不能用昨晚跑完的批处理报表？"
         analogyBody="批处理就像银行每天凌晨统计昨天的流水：等早上发现你的卡在国外被盗刷，钱早就被转走了！流计算则是“来一笔查一笔”的实时哨兵，在 100 毫秒内发现异地异常交易并当场拦截。"
-        onBackHub={onBackHub}
+        studyMode={studyMode}
+        onStudyModeChange={onStudyModeChange}
+        getStatus={getStatus}
+        cycleStatus={cycleStatus}
+        onBackHub={() => onNavigate('hub')}
       />
 
       <section id="sec-exam" className="scroll-mt-20 space-y-6">
@@ -54,21 +80,91 @@ export const Ch10Page: React.FC<Ch10PageProps> = ({ onBackHub, recallMode }) => 
           <h2 className="text-xl font-bold text-slate-900 dark:text-white">想应试看这里</h2>
         </div>
 
+        {/* 流数据 5 大完整特点（三态切换） */}
+        <StudyModeCard
+          title="流数据的 5 大完整特点（林子雨教材 §11.1.2 必背！）"
+          source="PPT S7 · 教材 Ch11 P4-P9"
+          studyMode={studyMode}
+          novice={
+            <p>
+              把流数据想象成<strong>奔腾不息的江水</strong>：源源不断流过来（持续到达）、装不进一个小水桶（巨大无界）、顺手舀一瓢测水质就行不用把整条江装瓶带回家（不十分关注全量存储）、只看整体浑不浑不死盯某一滴水（重整体价值）、且时间一过就流走了（价值迅速衰减）！
+            </p>
+          }
+          exam={
+            <ol className="list-decimal space-y-1 pl-4">
+              <li><strong>数据快速持续到达，潜在规模巨大且无界；</strong></li>
+              <li><strong>数据来源众多、格式复杂，且顺序可能颠倒或不完整；</strong></li>
+              <li><strong>数据价值随时间推移迅速衰减（强调实时性）；</strong></li>
+              <li><strong>注重数据的整体价值，不过分关注个别数据；</strong></li>
+              <li><strong>不十分关注数据的存储，通常在内存中流过即处理、处理完丢弃或仅归档汇总结果。</strong></li>
+            </ol>
+          }
+          oneliner="持续无界、乱序多源、价值速衰、重整体轻个别、轻存储重实时。"
+        />
+
+        {/* 补齐考点 10.2：批处理 vs 流计算 5 维完整对比表 */}
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900/70">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-3 dark:border-slate-800">
+            <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+              传统批处理 vs 实时流计算 · 5 维完整对比表
+            </h4>
+            <SourceBadge source="PPT S7 · 教材 Ch11 P10" />
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[540px] border-collapse text-left text-xs">
+              <thead className="bg-slate-50 text-slate-600 dark:bg-slate-950/70 dark:text-slate-300">
+                <tr>
+                  <th className="px-4 py-2.5 font-semibold">对比维度</th>
+                  <th className="px-4 py-2.5 font-semibold">传统批处理（如 MapReduce）</th>
+                  <th className="px-4 py-2.5 font-semibold">实时流计算（如 Storm / Spark Streaming）</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                {BATCH_VS_STREAM.map(([dim, b, s]) => (
+                  <tr key={dim}>
+                    <td className="px-4 py-2.5 font-bold text-slate-900 dark:text-white">{dim}</td>
+                    <td className="px-4 py-2.5 text-slate-600 dark:text-slate-300">{b}</td>
+                    <td className="px-4 py-2.5 font-medium text-emerald-700 dark:text-emerald-300">{s}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
         <StreamingLabs />
 
         <div className="grid gap-4 md:grid-cols-2">
           <AnswerCopyCard
-            question="简述流数据的特点 & 为什么 MapReduce 不适用于流计算？"
-            shortAnswer={`流数据特点：数据快速持续到达、数据来源众多且格式复杂、数据量巨大且不可预知、价值随时间迅速衰减（强调实时性）。\nMR 不适用原因：①先存 HDFS 再算，延迟太高；②面向静态有界批数据，作业算完即退出；③每阶段落盘开销大。`}
-            fullAnswer={`一、流数据的主要特点：\n1. 数据快速持续到达，顺序无法完全保证；\n2. 数据来源众多、格式复杂多变；\n3. 数据规模巨大且总体长度无界（一般不全部持久保存）；\n4. 注重实时价值，随着时间推移数据价值迅速衰减。\n\n二、MapReduce 不适用于流计算的原因：\n1. MapReduce 遵循“先存储后计算”范式，数据必须先落盘 HDFS 才能启动任务，导致分钟甚至小时级高延迟；\n2. MapReduce 面向静态、有限的批量数据集，作业执行完就销毁退出，无法像 Topology 一样常驻内存持续响应无界数据流；\n3. Shuffle 和中间结果反复读写磁盘，无法满足流计算毫秒~秒级的实时性要求。`}
+            question="简述流数据的 5 大特点 & MapReduce 为何不适用于流计算？"
+            source="PPT S7 · 教材 Ch11 P4-P10 / P25"
+            keywords={['持续无界', '乱序多源', '价值速衰', '重整体轻个别', '不关注全量存', '先存 HDFS 延迟高', '静态有界非常驻']}
+            recallMode={recallMode}
+            studyMode={studyMode}
+            shortAnswer={`流数据 5 特点：①快速持续无界 ②多源复杂可能乱序 ③价值随时间速衰 ④重整体轻个别 ⑤不十分关注全量存储。\nMR 不适用原因：①先存 HDFS 再算延迟太高 ②面向静态有界数据，算完退出不常驻 ③调度与磁盘 Shuffle 开销大。`}
+            fullAnswer={`一、流数据的 5 大特点：\n1. 数据快速持续到达，规模巨大且长度无界；\n2. 来源众多、格式复杂，数据顺序可能颠倒或不完整；\n3. 价值随时间迅速衰减，高度强调实时性；\n4. 注重整体价值，不过分关注个别数据；\n5. 不十分关注全量存储，处理完即丢弃或仅归档聚合结果。\n\n二、MapReduce 不适用于流计算的原因：\n1. 遵循“先存储后计算”，数据必须先落盘 HDFS 才能启动任务，延迟高达分钟~小时级；\n2. 面向静态有限的批量数据集，作业算完即退出销毁，无法常驻内存响应无界流；\n3. 作业启动调度慢、中间结果反复读写磁盘，无法满足毫秒~秒级实时要求。`}
           />
           <AnswerCopyCard
-            question="对比 Storm 与 Spark Streaming 的异同"
-            shortAnswer={`Storm：真正逐条处理（Tuple），Spout/Bolt 组成 Topology，延迟极低（毫秒级），吞吐相对低。\nSpark Streaming：微批处理（DStream），把流切小批 RDD 交给 Spark Core，延迟较低（秒级），吞吐量高且与批处理生态无缝统一。`}
-            fullAnswer={`共同点：均面向分布式实时流数据处理，具备可扩展性与容错能力。\n\n不同点：\n1. 处理模型：Storm 是纯流式逐条处理；Spark Streaming 是微批（Micro-batch）处理，将连续流切分成极小时间片的 RDD。\n2. 核心概念：Storm 为 Spout / Bolt / Topology；Spark Streaming 为 DStream。\n3. 延迟与吞吐：Storm 延迟可达毫秒级但单条开销大；Spark Streaming 延迟在百毫秒至秒级但吞吐量更高。\n4. 生态融合：Spark Streaming 可直接复用 Spark SQL、MLlib 和 GraphX。`}
+            question="对比 Storm 与 Spark Streaming，并写出流计算一般处理流程"
+            source="PPT S7 · 教材 Ch11 P12-P44"
+            keywords={['数据实时采集', '数据实时计算', '实时查询服务', 'Spout/Bolt/Topology', 'Nimbus/Supervisor', 'DStream 微批', '滑动窗口']}
+            recallMode={recallMode}
+            studyMode={studyMode}
+            shortAnswer={`一般流程（教材 3 阶段）：数据实时采集 → 数据实时计算 → 实时查询服务（工程常在采集与计算间加 Kafka 缓冲）。\nStorm：逐条纯流（Spout/Bolt、Nimbus/Supervisor），延迟毫秒级；\nSpark Streaming：微批（DStream + 滑动窗口），延迟百 ms~秒级但吞吐更高、生态统一。`}
+            fullAnswer={`一、流计算一般处理流程：\n• 教材 §11.2.1 三阶段：数据实时采集 → 数据实时计算 → 实时查询服务（工程落地常在采集与计算间加入 Kafka 消息队列削峰缓冲）。\n\n二、Storm vs Spark Streaming 对比：\n1. 处理模型：Storm 是真正逐条处理（Tuple）；Spark Streaming 是微批（Micro-batch），通过 DStream 按时间片切成微批 RDD。\n2. 核心组件：Storm 含 Spout/Bolt/Topology 及 Nimbus/Supervisor/ZK；Spark Streaming 核心为 DStream 与滑动窗口（窗口长度 + 滑动间隔）。\n3. 延迟与吞吐：Storm 毫秒级极低延迟、吞吐相对较低；Spark Streaming 百毫秒~秒级延迟、吞吐量极高且无缝融合 Spark SQL/MLlib/GraphX。`}
           />
         </div>
       </section>
+
+      <ChapterQuizCard
+        chapterId="ch10"
+        records={quizRecords}
+        onSubmitObjective={onSubmitObjective}
+        onSubmitShortSelf={onSubmitShortSelf}
+        onToggleFlag={onToggleFlag}
+        onResetChapter={onResetChapterQuiz}
+        onMarkExamPoint={setStatus}
+      />
 
       <section id="sec-industry" className="mt-12 scroll-mt-20 space-y-4">
         <div className="flex flex-wrap items-center gap-2.5">
@@ -139,17 +235,19 @@ export const Ch10Page: React.FC<Ch10PageProps> = ({ onBackHub, recallMode }) => 
         </div>
 
         <CompareTable rows={COMPARE_ROWS} recallMode={recallMode} />
-        <GlossaryCard items={GLOSSARY.ch10} chapterLabel="第 10 章" />
+        <GlossaryCard items={GLOSSARY.ch10} chapterLabel="第 10 章" recallMode={recallMode} />
         <NotebookCard
           title="第 10 章 流计算考前 1 分钟速背清单"
+          recallMode={recallMode}
           bullets={[
-            '流数据特点：快速持续到达、无界巨大、来源复杂、价值随时间迅速衰减。',
-            '批处理（先存后算、高吞吐高延迟） vs 流计算（边来边算、低延迟）。',
-            'MapReduce 不适用原因：必须先落盘 HDFS、面向静态有界数据、算完退出不常驻、Shuffle 落盘慢。',
-            '流计算一般流程：数据采集 → 消息队列缓冲 → 实时计算引擎 → 结果存储/展示。',
-            'Storm（纯流逐条、Spout/Bolt、毫秒级低延迟） vs Spark Streaming（微批 DStream、高吞吐）。',
+            '流数据 5 特点：持续无界、多源乱序、价值速衰、重整体轻个别、轻全量存储。',
+            '批处理（静态有界、先存后算、高延迟） vs 流计算（动态无界、边来边算、低延迟）。',
+            'MapReduce 不适用原因：先落盘 HDFS 延迟高、静态有界算完退出、调度与磁盘 Shuffle 慢。',
+            '一般流程：教材 3 阶段（实时采集 → 实时计算 → 实时查询服务），工程常在中间加 Kafka 削峰缓冲。',
+            'Storm（纯流逐条、Spout/Bolt、Nimbus/Supervisor/ZK、毫秒级） vs Spark Streaming（微批 DStream、滑动窗口、高吞吐）。',
           ]}
-          nextHint="🎉 全部 7 章 PPT 考点已完结！回首页「考点通关打卡」筛选所有“模糊”项再来一遍吧～"
+          prevChapter={{ route: 'ch09', label: '第 9 章 · Spark' }}
+          onNavigate={onNavigate}
         />
       </section>
     </div>

@@ -2,9 +2,12 @@ import React, { useEffect, useState } from 'react';
 import type { AppRoute } from './data/chapters';
 import { useTheme } from './hooks/useTheme';
 import { useProgress } from './hooks/useProgress';
+import { useStudyMode } from './hooks/useStudyMode';
+import { useQuizStore } from './hooks/useQuizStore';
 import { TopBar } from './components/TopBar';
 import { SidebarNav } from './components/SidebarNav';
 import { HubPage } from './pages/HubPage';
+import { ComparePage } from './pages/ComparePage';
 import { Ch01Page } from './pages/ch01/Ch01Page';
 import { Ch03Page } from './pages/ch03/Ch03Page';
 import { Ch04Page } from './pages/ch04/Ch04Page';
@@ -16,6 +19,7 @@ import { Ch10Page } from './pages/ch10/Ch10Page';
 function parseHash(): AppRoute {
   const h = window.location.hash.replace(/^#\/?/, '').trim();
   if (
+    h === 'compare' ||
     h === 'ch01' ||
     h === 'ch03' ||
     h === 'ch04' ||
@@ -31,7 +35,17 @@ function parseHash(): AppRoute {
 
 export default function App() {
   const { mode, setMode } = useTheme();
-  const { getStatus, cycleStatus, resetAll } = useProgress();
+  const { getStatus, cycleStatus, setStatus, resetAll } = useProgress();
+  const { studyMode, setStudyMode } = useStudyMode();
+  const {
+    records: quizRecords,
+    submitObjective,
+    submitShortSelf,
+    toggleFlag,
+    resetChapterQuiz,
+    resetAllQuizzes,
+    getChapterStats,
+  } = useQuizStore();
 
   const [route, setRoute] = useState<AppRoute>(() =>
     typeof window === 'undefined' ? 'hub' : parseHash()
@@ -59,6 +73,21 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const chapterProps = {
+    onNavigate: navigate,
+    recallMode,
+    studyMode,
+    onStudyModeChange: setStudyMode,
+    getStatus,
+    cycleStatus,
+    setStatus,
+    quizRecords,
+    onSubmitObjective: submitObjective,
+    onSubmitShortSelf: submitShortSelf,
+    onToggleFlag: toggleFlag,
+    onResetChapterQuiz: resetChapterQuiz,
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">
       <TopBar
@@ -71,6 +100,8 @@ export default function App() {
         onOpenMobileSidebar={() => setMobileOpen(true)}
         recallMode={recallMode}
         onToggleRecall={() => setRecallMode((v) => !v)}
+        studyMode={studyMode}
+        onStudyModeChange={setStudyMode}
       />
 
       <div className="flex">
@@ -82,6 +113,7 @@ export default function App() {
             onCloseMobile={() => setMobileOpen(false)}
             collapsed={sidebarCollapsed}
             getStatus={getStatus}
+            getChapterWrongCount={(cid) => getChapterStats(cid).wrong}
           />
         )}
 
@@ -92,29 +124,21 @@ export default function App() {
               getStatus={getStatus}
               cycleStatus={cycleStatus}
               resetAll={resetAll}
+              quizRecords={quizRecords}
+              getChapterQuizStats={getChapterStats}
+              resetAllQuizzes={resetAllQuizzes}
             />
           )}
-          {route === 'ch01' && (
-            <Ch01Page onBackHub={() => navigate('hub')} recallMode={recallMode} />
+          {route === 'compare' && (
+            <ComparePage onNavigate={navigate} recallMode={recallMode} />
           )}
-          {route === 'ch03' && (
-            <Ch03Page onBackHub={() => navigate('hub')} recallMode={recallMode} />
-          )}
-          {route === 'ch04' && (
-            <Ch04Page onBackHub={() => navigate('hub')} recallMode={recallMode} />
-          )}
-          {route === 'ch05' && (
-            <Ch05Page onBackHub={() => navigate('hub')} recallMode={recallMode} />
-          )}
-          {route === 'ch07' && (
-            <Ch07Page onBackHub={() => navigate('hub')} recallMode={recallMode} />
-          )}
-          {route === 'ch09' && (
-            <Ch09Page onBackHub={() => navigate('hub')} recallMode={recallMode} />
-          )}
-          {route === 'ch10' && (
-            <Ch10Page onBackHub={() => navigate('hub')} recallMode={recallMode} />
-          )}
+          {route === 'ch01' && <Ch01Page {...chapterProps} />}
+          {route === 'ch03' && <Ch03Page {...chapterProps} />}
+          {route === 'ch04' && <Ch04Page {...chapterProps} />}
+          {route === 'ch05' && <Ch05Page {...chapterProps} />}
+          {route === 'ch07' && <Ch07Page {...chapterProps} />}
+          {route === 'ch09' && <Ch09Page {...chapterProps} />}
+          {route === 'ch10' && <Ch10Page {...chapterProps} />}
         </main>
       </div>
     </div>

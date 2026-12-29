@@ -8,6 +8,7 @@ ppt/
 videos/audio/
 videos/media/
 videos/output/
+public/videos/
 *.mp4
 *.mp3
 __pycache__/
