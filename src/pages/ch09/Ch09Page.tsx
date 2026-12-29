@@ -11,6 +11,7 @@ import { CompareTable, type CompareRow } from '../../components/CompareTable';
 import { GlossaryCard } from '../../components/GlossaryCard';
 import { IndustrialSourceCard } from '../../components/IndustrialSourceCard';
 import { NotebookCard } from '../../components/NotebookCard';
+import { PptQaSection } from '../../components/PptQaSection';
 import { SourceBadge } from '../../components/SourceBadge';
 
 const COMPARE_ROWS: CompareRow[] = [
@@ -251,6 +252,18 @@ export const Ch09Page: React.FC<ChapterPageProps> = ({
           onNavigate={onNavigate}
         />
       </section>
+
+      {/* 04 逐一回答 PPT 复习要点 */}
+      <PptQaSection
+        chapter={chapter}
+        recallMode={recallMode}
+        studyMode={studyMode}
+        getStatus={getStatus}
+        cycleStatus={cycleStatus}
+        prevChapter={{ route: 'ch07', label: '第 7 章 · MapReduce' }}
+        nextChapter={{ route: 'ch10', label: '第 10 章 · 流计算' }}
+        onNavigate={onNavigate}
+      />
     </div>
   );
 };

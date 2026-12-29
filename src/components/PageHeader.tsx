@@ -108,7 +108,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
         ))}
       </div>
 
-      {/* 四板块锚点跳转条 */}
+      {/* 五板块锚点跳转条 */}
       <div className="no-print flex flex-wrap gap-2">
         <button
           type="button"
@@ -141,6 +141,14 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
         >
           <span className="rounded bg-amber-600 px-1.5 py-0.5 font-mono text-[10px] text-white">03</span>
           总结与手写笔记
+        </button>
+        <button
+          type="button"
+          onClick={() => scrollTo('sec-ppt-qa')}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-800 transition hover:bg-rose-100 dark:border-rose-800/70 dark:bg-rose-950/50 dark:text-rose-200 dark:hover:bg-rose-900/60"
+        >
+          <span className="rounded bg-rose-600 px-1.5 py-0.5 font-mono text-[10px] text-white">04</span>
+          逐一答 PPT 题（{chapter.examPoints.length}）
         </button>
       </div>
 

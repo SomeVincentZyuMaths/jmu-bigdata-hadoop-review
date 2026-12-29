@@ -11,6 +11,7 @@ import { CompareTable, type CompareRow } from '../../components/CompareTable';
 import { GlossaryCard } from '../../components/GlossaryCard';
 import { IndustrialSourceCard } from '../../components/IndustrialSourceCard';
 import { NotebookCard } from '../../components/NotebookCard';
+import { PptQaSection } from '../../components/PptQaSection';
 
 const COMPARE_ROWS: CompareRow[] = [
   {
@@ -296,6 +297,17 @@ export const Ch01Page: React.FC<ChapterPageProps> = ({
           onNavigate={onNavigate}
         />
       </section>
+
+      {/* 04 逐一回答 PPT 复习要点 */}
+      <PptQaSection
+        chapter={chapter}
+        recallMode={recallMode}
+        studyMode={studyMode}
+        getStatus={getStatus}
+        cycleStatus={cycleStatus}
+        nextChapter={{ route: 'ch03', label: '第 3 章 · HDFS' }}
+        onNavigate={onNavigate}
+      />
     </div>
   );
 };
