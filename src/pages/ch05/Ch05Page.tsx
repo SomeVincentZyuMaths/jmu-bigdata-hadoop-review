@@ -12,7 +12,7 @@ import { GlossaryCard } from '../../components/GlossaryCard';
 import { IndustrialSourceCard } from '../../components/IndustrialSourceCard';
 import { NotebookCard } from '../../components/NotebookCard';
 import { PptQaSection } from '../../components/PptQaSection';
-import { NosqlCloudGuide, PallasBotRealCaseCard } from '../../components/labs/NosqlCloudGuide';
+import { CapExamplesGuide, NosqlCloudGuide, PallasBotRealCaseCard } from '../../components/labs/NosqlCloudGuide';
 import { SourceBadge } from '../../components/SourceBadge';
 
 const COMPARE_ROWS: CompareRow[] = [
@@ -263,6 +263,7 @@ export const Ch05Page: React.FC<ChapterPageProps> = ({
         itemWidgets={{
           'c5-1': <NosqlCloudGuide />,
           'c5-5': <PallasBotRealCaseCard />,
+          'c5-6': <CapExamplesGuide />,
         }}
       />
     </div>
