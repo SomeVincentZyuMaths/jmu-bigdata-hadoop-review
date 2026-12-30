@@ -12,6 +12,10 @@ import { GlossaryCard } from '../../components/GlossaryCard';
 import { IndustrialSourceCard } from '../../components/IndustrialSourceCard';
 import { NotebookCard } from '../../components/NotebookCard';
 import { PptQaSection } from '../../components/PptQaSection';
+import {
+  MrQ2KvAnimation,
+  MrQ3WorkflowAnimation,
+} from '../../components/labs/MapReduceQaAnimations';
 
 const COMPARE_ROWS: CompareRow[] = [
   {
@@ -242,6 +246,10 @@ export const Ch07Page: React.FC<ChapterPageProps> = ({
         prevChapter={{ route: 'ch05', label: '第 5 章 · NoSQL 数据库' }}
         nextChapter={{ route: 'ch09', label: '第 9 章 · Spark' }}
         onNavigate={onNavigate}
+        itemWidgets={{
+          'c7-2': <MrQ2KvAnimation />,
+          'c7-3': <MrQ3WorkflowAnimation />,
+        }}
       />
     </div>
   );
