@@ -279,69 +279,487 @@ export const SparkQ4TransActionDiagram: React.FC = () => (
 );
 
 /* =========================================================================
- * Q5 讲解图：常用转换 vs 行动 API 速查矩阵 + reduce/reduceByKey 双胞胎避坑
+ * Q5 讲解图：常用转换 vs 行动 API 速查矩阵 + 点击看 22 个 API 的输入/输出真实例子
  * ========================================================================= */
-export const SparkQ5ApiMapDiagram: React.FC = () => (
-  <div className="no-print space-y-2.5 rounded-2xl border border-purple-200/90 bg-purple-50/45 p-4 dark:border-purple-900/60 dark:bg-purple-950/20">
-    <div className="flex items-center gap-2">
-      <span className="inline-flex items-center gap-1 rounded-md bg-purple-600 px-2 py-0.5 text-[10px] font-bold text-white">
-        <Sparkles className="h-3 w-3" />
-        Q5 速记图
-      </span>
-      <span className="text-xs font-bold text-slate-900 sm:text-sm dark:text-white">
-        常用 API 三分法：一眼分清 窄转换 / 宽转换 / 行动 Action
-      </span>
-    </div>
 
-    <div className="grid gap-2 sm:grid-cols-3 text-[11px]">
-      <div className="rounded-xl border border-sky-300 bg-white/90 p-2.5 dark:border-sky-800 dark:bg-slate-950/60">
-        <div className="font-bold text-sky-800 dark:text-sky-300">转换 · 窄依赖（无 Shuffle）</div>
-        <div className="mt-1.5 flex flex-wrap gap-1 font-mono text-[10px]">
-          {['map', 'flatMap', 'filter', 'union', 'sample', 'mapValues', 'coalesce'].map((fn) => (
-            <span key={fn} className="rounded bg-sky-100 px-1.5 py-0.5 text-sky-900 dark:bg-sky-950 dark:text-sky-200">
-              {fn}()
-            </span>
-          ))}
-        </div>
-      </div>
+type ApiGroup = 'narrow' | 'wide' | 'action';
 
-      <div className="rounded-xl border border-rose-300 bg-white/90 p-2.5 dark:border-rose-800 dark:bg-slate-950/60">
-        <div className="font-bold text-rose-800 dark:text-rose-300">转换 · 宽依赖（Shuffle！）</div>
-        <div className="mt-1.5 flex flex-wrap gap-1 font-mono text-[10px]">
-          {['groupByKey', 'reduceByKey', 'sortByKey', 'distinct', 'repartition', 'intersection'].map((fn) => (
-            <span key={fn} className="rounded bg-rose-100 px-1.5 py-0.5 text-rose-900 dark:bg-rose-950 dark:text-rose-200">
-              {fn}()
-            </span>
-          ))}
-          <span className="rounded bg-amber-100 px-1.5 py-0.5 text-amber-900 dark:bg-amber-950 dark:text-amber-200">
-            join() 条件宽
+interface SparkApiDoc {
+  name: string;
+  group: ApiGroup;
+  label: string;
+  meaning: string;
+  analogy: string;
+  input: string;
+  code: string;
+  output: string;
+  returns: string;
+}
+
+const SPARK_API_DOCS: SparkApiDoc[] = [
+  // 窄依赖转换（7 个）
+  {
+    name: 'map()',
+    group: 'narrow',
+    label: '转换 · 窄依赖',
+    meaning: '一对一加工：把 RDD 里的每个元素单独拿出来变一次形，元素总数不变。',
+    analogy: '就像 JS/Python 里的 list.map()，或给班里每个人成绩都加 5 分。',
+    input: '[1, 2, 3]',
+    code: 'rdd.map(x => x * 10)',
+    output: '[10, 20, 30]（新 RDD）',
+    returns: '新 RDD（惰性不执行）',
+  },
+  {
+    name: 'flatMap()',
+    group: 'narrow',
+    label: '转换 · 窄依赖',
+    meaning: '一对多拆开再拍扁：先把每个元素映射成一组元素，再把嵌套数组压平。',
+    analogy: 'WordCount 拆词神器！对比 map 会返回 [["hi","ok"]]，flatMap 直接拍扁！',
+    input: '["hi spark", "go ok"]',
+    code: 'rdd.flatMap(s => s.split(" "))',
+    output: '["hi", "spark", "go", "ok"]',
+    returns: '新 RDD（惰性不执行）',
+  },
+  {
+    name: 'filter()',
+    group: 'narrow',
+    label: '转换 · 窄依赖',
+    meaning: '按条件筛人：只保留返回 true 的元素，不满足的直接丢掉。',
+    analogy: '等价于 SQL 里的 WHERE，或 Python 里的 filter()。',
+    input: '[55, 82, 49, 91]',
+    code: 'rdd.filter(score => score >= 60)',
+    output: '[82, 91]（新 RDD）',
+    returns: '新 RDD（惰性不执行）',
+  },
+  {
+    name: 'union()',
+    group: 'narrow',
+    label: '转换 · 窄依赖',
+    meaning: '直接拼起来（不去重）：把两个同类型 RDD 的分区首尾连成一个大 RDD。',
+    analogy: '等价于 SQL 的 UNION ALL（注意它不去重，所以不用 Shuffle！）。',
+    input: '[1, 2] 和 [2, 3]',
+    code: 'rdd1.union(rdd2)',
+    output: '[1, 2, 2, 3]',
+    returns: '新 RDD（惰性不执行）',
+  },
+  {
+    name: 'sample()',
+    group: 'narrow',
+    label: '转换 · 窄依赖',
+    meaning: '随机抽样：从海量数据里按比例（如 10%）抽一小份出来做探索或测试。',
+    analogy: '就像质检员从每个箱子里各抽 10% 检查，不用跨机器搬数据。',
+    input: '[1..1000]（1000 条）',
+    code: 'rdd.sample(false, 0.1)',
+    output: '约 100 条随机元素',
+    returns: '新 RDD（惰性不执行）',
+  },
+  {
+    name: 'mapValues()',
+    group: 'narrow',
+    label: '转换 · 窄依赖',
+    meaning: '只改 Value 不动 Key：专门给 (K, V) 键值对用，Key 原封不动保留原有分区！',
+    analogy: '因为 Key 没变，不用重新 Shuffle，所以是窄依赖！',
+    input: '[("cat", 2), ("dog", 5)]',
+    code: 'rdd.mapValues(v => v * 10)',
+    output: '[("cat", 20), ("dog", 50)]',
+    returns: '新 PairRDD（惰性不执行）',
+  },
+  {
+    name: 'coalesce()',
+    group: 'narrow',
+    label: '转换 · 窄依赖',
+    meaning: '合并减少分区数（默认不 Shuffle）：适合 filter 过滤掉大半数据后缩减空分区。',
+    analogy: '4 个半空的抽屉直接合进 2 个抽屉，不用打乱全部重洗（对比 repartition）。',
+    input: '4 个分区（大多半空）',
+    code: 'rdd.coalesce(2)',
+    output: '2 个分区（无 Shuffle!）',
+    returns: '新 RDD（惰性不执行）',
+  },
+
+  // 宽依赖转换（7 个）
+  {
+    name: 'groupByKey()',
+    group: 'wide',
+    label: '转换 · 宽依赖 (Shuffle)',
+    meaning: '按 Key 全量分组：把相同的 Key 凑到一起，Value 打包成集合列表。',
+    analogy: '等价于 Shuffle 完不做局部合并——网络开销很大，统计求和时优先用 reduceByKey！',
+    input: '[("a",1), ("b",1), ("a",2)]',
+    code: 'rdd.groupByKey()',
+    output: '[("a",[1,2]), ("b",[1])]',
+    returns: '新 PairRDD（触发 Shuffle 边界）',
+  },
+  {
+    name: 'reduceByKey()',
+    group: 'wide',
+    label: '转换 · 宽依赖 (Shuffle)',
+    meaning: '按键预合并再归约：先在各节点本地合并同 Key（类似 Combiner），再 Shuffle 汇总。',
+    analogy: '双胞胎必考：带 ByKey 返回新 RDD，是 Transformation！比 groupByKey 省网络！',
+    input: '[("a",1), ("b",1), ("a",2)]',
+    code: 'rdd.reduceByKey((x, y) => x + y)',
+    output: '[("a", 3), ("b", 1)]',
+    returns: '新 PairRDD（触发 Shuffle 边界）',
+  },
+  {
+    name: 'sortByKey()',
+    group: 'wide',
+    label: '转换 · 宽依赖 (Shuffle)',
+    meaning: '按键全局排序：把键值对 RDD 按 Key 升序（默认）或降序排列。',
+    analogy: '等价于 SQL 的 ORDER BY key，需跨分区抽样边界后重分区（触发 Shuffle）。',
+    input: '[("c",1), ("a",2), ("b",3)]',
+    code: 'rdd.sortByKey(true)',
+    output: '[("a",2), ("b",3), ("c",1)]',
+    returns: '新 PairRDD（触发 Shuffle 边界）',
+  },
+  {
+    name: 'distinct()',
+    group: 'wide',
+    label: '转换 · 宽依赖 (Shuffle)',
+    meaning: '全局去重：去掉 RDD 中所有重复元素（底层其实就是 map + reduceByKey 触发 Shuffle）。',
+    analogy: '等价于 SQL 的 SELECT DISTINCT，对比 union() 它一定要去重所以是宽依赖！',
+    input: '[1, 2, 1, 3, 2]',
+    code: 'rdd.distinct()',
+    output: '[1, 2, 3]',
+    returns: '新 RDD（触发 Shuffle 边界）',
+  },
+  {
+    name: 'repartition()',
+    group: 'wide',
+    label: '转换 · 宽依赖 (Shuffle)',
+    meaning: '打乱重分区（可多可少）：强制触发全量 Shuffle，把数据重新均匀摊到指定分区数。',
+    analogy: '底层就是 coalesce(n, shuffle=true)；解决数据倾斜或增加并行度时用。',
+    input: '2 个分区（数据不均）',
+    code: 'rdd.repartition(4)',
+    output: '4 个均匀分区（有 Shuffle!）',
+    returns: '新 RDD（触发 Shuffle 边界）',
+  },
+  {
+    name: 'intersection()',
+    group: 'wide',
+    label: '转换 · 宽依赖 (Shuffle)',
+    meaning: '求两 RDD 交集并去重：找出同时出现在两个 RDD 里的元素。',
+    analogy: '源码内部会 map(v=>(v,null)) 丢掉原分区器再 cogroup，所以恒为宽依赖！',
+    input: '[1, 2, 3] 和 [2, 3, 4]',
+    code: 'rdd1.intersection(rdd2)',
+    output: '[2, 3]',
+    returns: '新 RDD（触发 Shuffle 边界）',
+  },
+  {
+    name: 'join()',
+    group: 'wide',
+    label: '转换 · 条件宽依赖',
+    meaning: '按键连接两张 PairRDD：把相同 Key 的两边 Value 拼成元组 (V, W)。',
+    analogy: '等价于 SQL INNER JOIN！彩蛋：两父 RDD 同 Partitioner 时无需 Shuffle 为窄依赖！',
+    input: '[("u1","张三")] & [("u1",95)]',
+    code: 'rdd1.join(rdd2)',
+    output: '[("u1", ("张三", 95))]',
+    returns: '新 PairRDD（同分区器为窄，否则宽）',
+  },
+
+  // 行动 Action（8 个）
+  {
+    name: 'count()',
+    group: 'action',
+    label: '行动 · Action',
+    meaning: '数总数：统计 RDD 一共有多少条元素，直接返回一个整数给 Driver。',
+    analogy: '等价于 SQL 的 SELECT COUNT(*)，一调用立刻触发整张 DAG 执行！',
+    input: '["cat", "dog", "cat"]',
+    code: 'rdd.count()',
+    output: '3L（Long 整数）',
+    returns: '标量 Long（触发执行!）',
+  },
+  {
+    name: 'collect()',
+    group: 'action',
+    label: '行动 · Action',
+    meaning: '全拉回 Driver 内存：把分布在不同机器上的所有数据打包成一个本地数组。',
+    analogy: '危险提示：百 GB 大表千万别 collect()，Driver 内存当场 OOM 崩溃！',
+    input: '分布式 3 个分区共 4 条',
+    code: 'rdd.collect()',
+    output: 'Array("a","b","c","d")',
+    returns: 'Driver 本地数组（触发执行!）',
+  },
+  {
+    name: 'first()',
+    group: 'action',
+    label: '行动 · Action',
+    meaning: '取第 1 条元素：只从第 1 个分区捞出第一条，速度极快不用扫全表！',
+    analogy: '等价于 take(1)，惰性优化的受益者（常用来瞄一眼数据长啥样）。',
+    input: '["cat", "dog", "fox"]',
+    code: 'rdd.first()',
+    output: '"cat"',
+    returns: '单个元素（触发执行!）',
+  },
+  {
+    name: 'take(n)',
+    group: 'action',
+    label: '行动 · Action',
+    meaning: '安全取前 n 条：只拿前 n 个元素回 Driver（比 collect 安全得多）。',
+    analogy: '等价于 SQL 里的 LIMIT n，调试时查看样本数据首选。',
+    input: '[10, 20, 30, 40]',
+    code: 'rdd.take(2)',
+    output: 'Array(10, 20)',
+    returns: '长度 n 数组（触发执行!）',
+  },
+  {
+    name: 'reduce()',
+    group: 'action',
+    label: '行动 · Action',
+    meaning: '全局两两归约出一个单值：把所有元素合并成一个最终标量返回 Driver。',
+    analogy: '双胞胎必考：没有 ByKey！直接返回单值，所以是 Action（不是转换）！',
+    input: '[1, 2, 3, 4]',
+    code: 'rdd.reduce((a, b) => a + b)',
+    output: '10（单个整数）',
+    returns: '单个标量值（触发执行!）',
+  },
+  {
+    name: 'foreach()',
+    group: 'action',
+    label: '行动 · Action',
+    meaning: '逐元素执行副作用：在各 Executor 分区上遍历执行自定义操作（如写 MySQL）。',
+    analogy: '和 map 不同：map 收集新 RDD 返回，foreach 无返回值只干活（打印/入库）。',
+    input: '[1, 2, 3]',
+    code: 'rdd.foreach(println)',
+    output: '无返回值（各节点直接打印）',
+    returns: 'Unit/void（触发执行!）',
+  },
+  {
+    name: 'countByKey()',
+    group: 'action',
+    label: '行动 · Action',
+    meaning: '按键计数返回字典：统计 PairRDD 中每个 Key 分别出现了几次。',
+    analogy: '注意它直接返回本地 Map 给 Driver，适合 Key 种类不多时使用。',
+    input: '[("a",1), ("b",2), ("a",9)]',
+    code: 'rdd.countByKey()',
+    output: 'Map("a" -> 2, "b" -> 1)',
+    returns: 'Driver 本地 Map（触发执行!）',
+  },
+  {
+    name: 'saveAsTextFile()',
+    group: 'action',
+    label: '行动 · Action',
+    meaning: '持久化写出到磁盘/HDFS：每个分区写出一个 part-0000x 文件。',
+    analogy: '作业的正式收尾动作！不写盘数据算完就随内存回收消失了。',
+    input: '结果 RDD（2 个分区）',
+    code: 'rdd.saveAsTextFile("/out")',
+    output: '/out/part-00000, part-00001',
+    returns: '写出 HDFS 文件（触发执行!）',
+  },
+];
+
+export const SparkQ5ApiMapDiagram: React.FC = () => {
+  const [selectedName, setSelectedName] = useState<string>('flatMap()');
+  const [showAll, setShowAll] = useState(false);
+
+  const narrowList = SPARK_API_DOCS.filter((a) => a.group === 'narrow');
+  const wideList = SPARK_API_DOCS.filter((a) => a.group === 'wide');
+  const actionList = SPARK_API_DOCS.filter((a) => a.group === 'action');
+  const active = SPARK_API_DOCS.find((a) => a.name === selectedName) ?? SPARK_API_DOCS[0];
+
+  const renderGroupButtons = (list: SparkApiDoc[], activeCls: string, idleCls: string) =>
+    list.map((api) => {
+      const isActive = api.name === active.name;
+      return (
+        <button
+          key={api.name}
+          type="button"
+          onClick={() => setSelectedName(api.name)}
+          className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold transition ${
+            isActive ? `${activeCls} shadow-xs ring-2 ring-white/80` : idleCls
+          }`}
+        >
+          {api.name}
+        </button>
+      );
+    });
+
+  return (
+    <div className="no-print space-y-2.5 rounded-2xl border border-purple-200/90 bg-purple-50/45 p-4 dark:border-purple-900/60 dark:bg-purple-950/20">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <span className="inline-flex items-center gap-1 rounded-md bg-purple-600 px-2 py-0.5 text-[10px] font-bold text-white">
+            <Sparkles className="h-3 w-3" />
+            Q5 互动 API 图典
+          </span>
+          <span className="text-xs font-bold text-slate-900 sm:text-sm dark:text-white">
+            点击任意 API 按钮，立刻看输入 → 代码 → 输出真实例子！
           </span>
         </div>
+
+        <button
+          type="button"
+          onClick={() => setShowAll((v) => !v)}
+          className="rounded-lg border border-purple-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-purple-800 transition hover:bg-purple-100 dark:border-purple-800 dark:bg-slate-900 dark:text-purple-200 dark:hover:bg-purple-950/70"
+        >
+          {showAll ? '收起全部 22 个速览表' : '展开全部 22 个 API 例子表'}
+        </button>
       </div>
 
-      <div className="rounded-xl border border-emerald-300 bg-white/90 p-2.5 dark:border-emerald-800 dark:bg-slate-950/60">
-        <div className="font-bold text-emerald-800 dark:text-emerald-300">行动 · Action（立即触发）</div>
-        <div className="mt-1.5 flex flex-wrap gap-1 font-mono text-[10px]">
-          {['count', 'collect', 'first', 'take(n)', 'reduce', 'foreach', 'countByKey', 'saveAsTextFile'].map((fn) => (
-            <span key={fn} className="rounded bg-emerald-100 px-1.5 py-0.5 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200">
-              {fn}
-            </span>
-          ))}
+      {/* 三栏按钮矩阵 */}
+      <div className="grid gap-2 sm:grid-cols-3 text-[11px]">
+        <div className="rounded-xl border border-sky-300 bg-white/90 p-2.5 dark:border-sky-800 dark:bg-slate-950/60">
+          <div className="font-bold text-sky-800 dark:text-sky-300">转换 · 窄依赖（无 Shuffle）</div>
+          <div className="mt-1.5 flex flex-wrap gap-1">
+            {renderGroupButtons(
+              narrowList,
+              'bg-sky-600 text-white',
+              'bg-sky-100 text-sky-900 hover:bg-sky-200 dark:bg-sky-950 dark:text-sky-200 dark:hover:bg-sky-900'
+            )}
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-rose-300 bg-white/90 p-2.5 dark:border-rose-800 dark:bg-slate-950/60">
+          <div className="font-bold text-rose-800 dark:text-rose-300">转换 · 宽依赖（Shuffle!）</div>
+          <div className="mt-1.5 flex flex-wrap gap-1">
+            {renderGroupButtons(
+              wideList,
+              'bg-rose-600 text-white',
+              'bg-rose-100 text-rose-900 hover:bg-rose-200 dark:bg-rose-950 dark:text-rose-200 dark:hover:bg-rose-900'
+            )}
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-emerald-300 bg-white/90 p-2.5 dark:border-emerald-800 dark:bg-slate-950/60">
+          <div className="font-bold text-emerald-800 dark:text-emerald-300">行动 · Action（立即触发）</div>
+          <div className="mt-1.5 flex flex-wrap gap-1">
+            {renderGroupButtons(
+              actionList,
+              'bg-emerald-600 text-white',
+              'bg-emerald-100 text-emerald-900 hover:bg-emerald-200 dark:bg-emerald-950 dark:text-emerald-200 dark:hover:bg-emerald-900'
+            )}
+          </div>
         </div>
       </div>
-    </div>
 
-    {/* 双胞胎避坑条 */}
-    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-amber-300/80 bg-amber-50/80 px-3 py-2 text-[11px] text-amber-950 dark:border-amber-800 dark:bg-amber-950/35 dark:text-amber-200">
-      <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-600" />
-      <span>
-        <strong>双胞胎必考：</strong>
-        <code className="rounded bg-white px-1 dark:bg-slate-900">reduceByKey()</code> 返回新 RDD → <strong>Transformation</strong>；
-        <code className="ml-1 rounded bg-white px-1 dark:bg-slate-900">reduce()</code> 返回单个值 → <strong>Action</strong>！
-      </span>
+      {/* 当前选中 API 的真实例子详情卡 */}
+      <div
+        className={`rounded-xl border-2 bg-white/95 p-3.5 shadow-2xs transition-colors dark:bg-slate-950/80 ${
+          active.group === 'narrow'
+            ? 'border-sky-400 dark:border-sky-700'
+            : active.group === 'wide'
+              ? 'border-rose-400 dark:border-rose-700'
+              : 'border-emerald-400 dark:border-emerald-700'
+        }`}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-mono text-sm font-bold text-slate-900 dark:text-white">
+              {active.name}
+            </span>
+            <span
+              className={`rounded-md px-2 py-0.5 text-[10px] font-bold text-white ${
+                active.group === 'narrow'
+                  ? 'bg-sky-600'
+                  : active.group === 'wide'
+                    ? 'bg-rose-600'
+                    : 'bg-emerald-600'
+              }`}
+            >
+              {active.label}
+            </span>
+          </div>
+          <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+            返回：{active.returns}
+          </span>
+        </div>
+
+        <p className="mt-2 text-xs leading-relaxed text-slate-800 dark:text-slate-200">
+          {active.meaning}
+        </p>
+
+        {/* 输入 → 代码 → 输出 3 格示范 */}
+        <div className="mt-2.5 grid gap-2 sm:grid-cols-3 font-mono text-[11px]">
+          <div className="rounded-lg bg-slate-100 px-2.5 py-2 dark:bg-slate-900">
+            <div className="mb-0.5 font-sans text-[10px] font-semibold text-slate-500">输入例子</div>
+            <div className="text-slate-800 dark:text-slate-200">{active.input}</div>
+          </div>
+          <div className="rounded-lg bg-slate-900 px-2.5 py-2 text-emerald-300">
+            <div className="mb-0.5 font-sans text-[10px] font-semibold text-slate-400">调用代码</div>
+            <div>{active.code}</div>
+          </div>
+          <div className="rounded-lg bg-indigo-50 px-2.5 py-2 dark:bg-indigo-950/50">
+            <div className="mb-0.5 font-sans text-[10px] font-semibold text-indigo-700 dark:text-indigo-300">输出结果</div>
+            <div className="font-bold text-indigo-900 dark:text-indigo-100">{active.output}</div>
+          </div>
+        </div>
+
+        <p className="mt-2 text-[11px] text-amber-800 dark:text-amber-300">
+          <strong>类比记忆：</strong>
+          {active.analogy}
+        </p>
+      </div>
+
+      {/* 双胞胎避坑条 */}
+      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-amber-300/80 bg-amber-50/80 px-3 py-2 text-[11px] text-amber-950 dark:border-amber-800 dark:bg-amber-950/35 dark:text-amber-200">
+        <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-600" />
+        <span>
+          <strong>双胞胎必考：</strong>
+          <button
+            type="button"
+            onClick={() => setSelectedName('reduceByKey()')}
+            className="rounded bg-white px-1 font-mono font-bold underline decoration-amber-500 dark:bg-slate-900"
+          >
+            reduceByKey()
+          </button>{' '}
+          返回新 RDD → <strong>Transformation</strong>；
+          <button
+            type="button"
+            onClick={() => setSelectedName('reduce()')}
+            className="ml-1 rounded bg-white px-1 font-mono font-bold underline decoration-amber-500 dark:bg-slate-900"
+          >
+            reduce()
+          </button>{' '}
+          返回单个值 → <strong>Action</strong>！
+        </span>
+      </div>
+
+      {/* 可选展开全部 22 个 API 例子速览表 */}
+      {showAll && (
+        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950/80">
+          <table className="w-full min-w-[680px] border-collapse text-left text-[11px]">
+            <thead className="bg-slate-100 text-slate-600 dark:bg-slate-900 dark:text-slate-300">
+              <tr>
+                <th className="px-3 py-2 font-semibold">API</th>
+                <th className="px-3 py-2 font-semibold">类型</th>
+                <th className="px-3 py-2 font-semibold">大白话含义</th>
+                <th className="px-3 py-2 font-semibold">输入 → 输出例子</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              {SPARK_API_DOCS.map((api) => (
+                <tr
+                  key={api.name}
+                  onClick={() => setSelectedName(api.name)}
+                  className="cursor-pointer transition hover:bg-purple-50/50 dark:hover:bg-slate-900/60"
+                >
+                  <td className="px-3 py-2 font-mono font-bold text-slate-900 dark:text-white">
+                    {api.name}
+                  </td>
+                  <td className="px-3 py-2">
+                    <span
+                      className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                        api.group === 'narrow'
+                          ? 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300'
+                          : api.group === 'wide'
+                            ? 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300'
+                            : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+                      }`}
+                    >
+                      {api.label}
+                    </span>
+                  </td>
+                  <td className="px-3 py-2 text-slate-700 dark:text-slate-300">{api.meaning}</td>
+                  <td className="px-3 py-2 font-mono text-[10px] text-slate-600 dark:text-slate-400">
+                    {api.input} → <span className="font-bold text-indigo-700 dark:text-indigo-300">{api.output}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
-  </div>
-);
+  );
+};
 
 /* =========================================================================
  * Q6 讲解图：惰性调用 → DAG 构建 → 优化切分下发 3 步流程
