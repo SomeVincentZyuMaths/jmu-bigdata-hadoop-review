@@ -12,6 +12,16 @@ import { GlossaryCard } from '../../components/GlossaryCard';
 import { IndustrialSourceCard } from '../../components/IndustrialSourceCard';
 import { NotebookCard } from '../../components/NotebookCard';
 import { PptQaSection } from '../../components/PptQaSection';
+import {
+  Ch03Q1Diagram,
+  Ch03Q2Diagram,
+  Ch03Q3Diagram,
+  Ch03Q4Diagram,
+  Ch03Q5Diagram,
+  Ch03Q6Diagram,
+  Ch03Q7Diagram,
+  Ch03Q8Diagram,
+} from '../../components/labs/Ch01Ch03QaDiagrams';
 
 const COMPARE_ROWS: CompareRow[] = [
   {
@@ -297,6 +307,16 @@ export const Ch03Page: React.FC<ChapterPageProps> = ({
         prevChapter={{ route: 'ch01', label: '第 1 章 · 大数据概论' }}
         nextChapter={{ route: 'ch04', label: '第 4 章 · HBase' }}
         onNavigate={onNavigate}
+        itemWidgets={{
+          'c3-1': <Ch03Q1Diagram />,
+          'c3-2': <Ch03Q2Diagram />,
+          'c3-3': <Ch03Q3Diagram />,
+          'c3-4': <Ch03Q4Diagram />,
+          'c3-5': <Ch03Q5Diagram />,
+          'c3-6': <Ch03Q6Diagram />,
+          'c3-7': <Ch03Q7Diagram />,
+          'c3-8': <Ch03Q8Diagram />,
+        }}
       />
     </div>
   );

@@ -13,6 +13,13 @@ import { IndustrialSourceCard } from '../../components/IndustrialSourceCard';
 import { NotebookCard } from '../../components/NotebookCard';
 import { PptQaSection } from '../../components/PptQaSection';
 import { CapExamplesGuide, NosqlCloudGuide, PallasBotRealCaseCard } from '../../components/labs/NosqlCloudGuide';
+import {
+  Ch05Q2Diagram,
+  Ch05Q3Diagram,
+  Ch05Q4Diagram,
+  Ch05Q7Diagram,
+  Ch05Q8Diagram,
+} from '../../components/labs/Ch04Ch05QaDiagrams';
 import { SourceBadge } from '../../components/SourceBadge';
 
 const COMPARE_ROWS: CompareRow[] = [
@@ -262,8 +269,13 @@ export const Ch05Page: React.FC<ChapterPageProps> = ({
         onNavigate={onNavigate}
         itemWidgets={{
           'c5-1': <NosqlCloudGuide />,
+          'c5-2': <Ch05Q2Diagram />,
+          'c5-3': <Ch05Q3Diagram />,
+          'c5-4': <Ch05Q4Diagram />,
           'c5-5': <PallasBotRealCaseCard />,
           'c5-6': <CapExamplesGuide />,
+          'c5-7': <Ch05Q7Diagram />,
+          'c5-8': <Ch05Q8Diagram />,
         }}
       />
     </div>

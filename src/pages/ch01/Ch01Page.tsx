@@ -12,6 +12,13 @@ import { GlossaryCard } from '../../components/GlossaryCard';
 import { IndustrialSourceCard } from '../../components/IndustrialSourceCard';
 import { NotebookCard } from '../../components/NotebookCard';
 import { PptQaSection } from '../../components/PptQaSection';
+import {
+  Ch01Q1Diagram,
+  Ch01Q2Diagram,
+  Ch01Q3Diagram,
+  Ch01Q4Diagram,
+  Ch01Q5Diagram,
+} from '../../components/labs/Ch01Ch03QaDiagrams';
 
 const COMPARE_ROWS: CompareRow[] = [
   {
@@ -307,6 +314,13 @@ export const Ch01Page: React.FC<ChapterPageProps> = ({
         cycleStatus={cycleStatus}
         nextChapter={{ route: 'ch03', label: '第 3 章 · HDFS' }}
         onNavigate={onNavigate}
+        itemWidgets={{
+          'c1-1': <Ch01Q1Diagram />,
+          'c1-2': <Ch01Q2Diagram />,
+          'c1-3': <Ch01Q3Diagram />,
+          'c1-4': <Ch01Q4Diagram />,
+          'c1-5': <Ch01Q5Diagram />,
+        }}
       />
     </div>
   );

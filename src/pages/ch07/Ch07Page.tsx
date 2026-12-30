@@ -17,6 +17,7 @@ import {
   MrQ3WorkflowAnimation,
   MrQ6JoinAnimation,
 } from '../../components/labs/MapReduceQaAnimations';
+import { Ch07Q1Diagram, Ch07Q4Diagram, Ch07Q5Diagram } from '../../components/labs/Ch07Ch10QaDiagrams';
 
 const COMPARE_ROWS: CompareRow[] = [
   {
@@ -248,8 +249,11 @@ export const Ch07Page: React.FC<ChapterPageProps> = ({
         nextChapter={{ route: 'ch09', label: '第 9 章 · Spark' }}
         onNavigate={onNavigate}
         itemWidgets={{
+          'c7-1': <Ch07Q1Diagram />,
           'c7-2': <MrQ2KvAnimation />,
           'c7-3': <MrQ3WorkflowAnimation />,
+          'c7-4': <Ch07Q4Diagram />,
+          'c7-5': <Ch07Q5Diagram />,
           'c7-6': <MrQ6JoinAnimation />,
         }}
       />

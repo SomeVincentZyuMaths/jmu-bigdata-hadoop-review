@@ -12,6 +12,13 @@ import { GlossaryCard } from '../../components/GlossaryCard';
 import { IndustrialSourceCard } from '../../components/IndustrialSourceCard';
 import { NotebookCard } from '../../components/NotebookCard';
 import { PptQaSection } from '../../components/PptQaSection';
+import {
+  Ch10Q1Diagram,
+  Ch10Q2Diagram,
+  Ch10Q3Diagram,
+  Ch10Q4Diagram,
+  Ch10Q5Diagram,
+} from '../../components/labs/Ch07Ch10QaDiagrams';
 import { SourceBadge } from '../../components/SourceBadge';
 
 const COMPARE_ROWS: CompareRow[] = [
@@ -261,6 +268,13 @@ export const Ch10Page: React.FC<ChapterPageProps> = ({
         cycleStatus={cycleStatus}
         prevChapter={{ route: 'ch09', label: '第 9 章 · Spark' }}
         onNavigate={onNavigate}
+        itemWidgets={{
+          'c10-1': <Ch10Q1Diagram />,
+          'c10-2': <Ch10Q2Diagram />,
+          'c10-3': <Ch10Q3Diagram />,
+          'c10-4': <Ch10Q4Diagram />,
+          'c10-5': <Ch10Q5Diagram />,
+        }}
       />
     </div>
   );

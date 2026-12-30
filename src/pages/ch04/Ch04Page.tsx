@@ -14,6 +14,7 @@ import { NotebookCard } from '../../components/NotebookCard';
 import { PptQaSection } from '../../components/PptQaSection';
 import { HbaseMorphAnimation } from '../../components/labs/HbaseMorphAnimation';
 import { HbaseQ5Guide, HbaseQ6Guide } from '../../components/labs/HbaseQaGuides';
+import { Ch04Q2Diagram, Ch04Q3Diagram, Ch04Q4Diagram } from '../../components/labs/Ch04Ch05QaDiagrams';
 
 const COMPARE_ROWS: CompareRow[] = [
   {
@@ -291,6 +292,9 @@ export const Ch04Page: React.FC<ChapterPageProps> = ({
         onNavigate={onNavigate}
         itemWidgets={{
           'c4-1': <HbaseMorphAnimation />,
+          'c4-2': <Ch04Q2Diagram />,
+          'c4-3': <Ch04Q3Diagram />,
+          'c4-4': <Ch04Q4Diagram />,
           'c4-5': <HbaseQ5Guide />,
           'c4-6': <HbaseQ6Guide />,
         }}
