@@ -33,7 +33,16 @@ export const ChapterVideoBox: React.FC<ChapterVideoBoxProps> = ({ title, videoUr
           <div className="border-t border-sky-200/60 p-4 dark:border-sky-900/40">
             {loadErr ? (
               <div className="rounded-xl bg-slate-100 p-4 text-xs text-slate-600 dark:bg-slate-900 dark:text-slate-400">
-                本地视频文件尚未复制到 <code>public/videos/</code>（可在项目目录运行 <code>uv run python videos/render_all.py</code> 自动生成，或从 GitHub Release 下载备份）。
+                当前环境未内置大体积 MP4 视频文件（GitHub Pages 静态部署仅托管网页）；可前往{' '}
+                <a
+                  href="https://github.com/SomeVincentZyuMaths/jmu-bigdata-hadoop-review/releases"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-semibold text-sky-600 underline hover:text-sky-700 dark:text-sky-400"
+                >
+                  GitHub Releases
+                </a>{' '}
+                下载观看，或在本地运行 <code>uv run python videos/render_all.py</code> 生成。
               </div>
             ) : (
               <video
