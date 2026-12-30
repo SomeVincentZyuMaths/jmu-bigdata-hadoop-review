@@ -550,3 +550,335 @@ export const MrQ3WorkflowAnimation: React.FC = () => {
     </div>
   );
 };
+
+/* =========================================================================
+ * Q6 专属动画：MapReduce 关系自然连接 R(A,B) ⋈ S(B,C)
+ * 支持一键切换「学生表⋈社团表（生活例）」与「R(A,B)⋈S(B,C)（试卷原版）」
+ * ========================================================================= */
+
+const Q6_STEPS = [
+  {
+    idx: 0,
+    short: '两张原始表',
+    title: '① 两张独立表可能存在不同机器上，先找公共连接列 B',
+    desc: '自然连接（⋈）就是把两张表里“公共列 B 值相同”的行拼在一起！等价于 SQL 里的 SELECT * FROM R INNER JOIN S ON R.B = S.B。',
+  },
+  {
+    idx: 1,
+    short: 'Map 打标签',
+    title: '② Map 阶段：以公共列 B 为 Key，Value 必须贴上表名标签 "R" / "S"！',
+    desc: '如果不贴标签，等 Shuffle 把所有数据倒进同一个框里，Reduce 根本分不清哪条来自 R 表、哪条来自 S 表！',
+  },
+  {
+    idx: 2,
+    short: 'Shuffle 归堆',
+    title: '③ Shuffle 跨网线：把两张表里 Key(B) 相同的记录全拉到同一台 Reduce',
+    desc: '不管它来自哪台机器，只要 B=1 就全送进同一堆！同时 B=2（只有 R）和 B=3（只有 S）也各自被归成一堆。',
+  },
+  {
+    idx: 3,
+    short: 'Reduce 配对',
+    title: '④ Reduce 阶段：拆出 listR 与 listS 做笛卡尔积，缺一边自动丢弃！',
+    desc: 'Key=1 时 listR 有 2 条、listS 有 2 条 → 两层 for 循环输出 2×2 = 4 条完整连接结果；Key=2 缺 S、Key=3 缺 R → 直接忽略不输出。',
+  },
+] as const;
+
+const JOIN_DATASETS = {
+  club: {
+    tab: '学生 ⋈ 社团（秒懂例子）',
+    rTitle: 'R 表（节点 A）：学生报名表 (姓名, 社团ID)',
+    sTitle: 'S 表（节点 B）：社团信息表 (社团ID, 社团名)',
+    keyName: '社团ID',
+    rRows: [
+      { a: '张三', b: '1' },
+      { a: '李四', b: '1' },
+      { a: '王五', b: '2' },
+    ],
+    sRows: [
+      { b: '1', c: '编程社' },
+      { b: '1', c: 'ACM分部' },
+      { b: '3', c: '街舞社' },
+    ],
+    drop2: '王五报了 2 号社团，但 S 表没 2 号社团（缺 S → 丢弃！）',
+    drop3: '3 号街舞社在 S 表里，但 R 表没人报名（缺 R → 丢弃！）',
+  },
+  abstract: {
+    tab: 'R(A,B) ⋈ S(B,C)（试卷原版）',
+    rTitle: 'R 表（节点 A）：关系 R(A, B)',
+    sTitle: 'S 表（节点 B）：关系 S(B, C)',
+    keyName: '公共属性 B',
+    rRows: [
+      { a: 'a1', b: '1' },
+      { a: 'a2', b: '1' },
+      { a: 'a3', b: '2' },
+    ],
+    sRows: [
+      { b: '1', c: 'c1' },
+      { b: '1', c: 'c2' },
+      { b: '3', c: 'c3' },
+    ],
+    drop2: 'listR=[a3], listS=[]（缺 S → 忽略丢弃！）',
+    drop3: 'listR=[], listS=[c3]（缺 R → 忽略丢弃！）',
+  },
+} as const;
+
+export const MrQ6JoinAnimation: React.FC = () => {
+  const [dsKey, setDsKey] = useState<'club' | 'abstract'>('club');
+  const [step, setStep] = useState(0);
+  const [playing, setPlaying] = useState(true);
+
+  useEffect(() => {
+    if (!playing) return;
+    const t = window.setInterval(() => setStep((s) => (s + 1) % Q6_STEPS.length), 3600);
+    return () => window.clearInterval(t);
+  }, [playing]);
+
+  const jump = (n: number) => {
+    setPlaying(false);
+    setStep((n + Q6_STEPS.length) % Q6_STEPS.length);
+  };
+
+  const cur = Q6_STEPS[step];
+  const ds = JOIN_DATASETS[dsKey];
+  const matchedR = ds.rRows.filter((r) => r.b === '1');
+  const matchedS = ds.sRows.filter((s) => s.b === '1');
+  const pairs = matchedR.flatMap((r) => matchedS.map((s) => `(${r.a}, ${r.b}, ${s.c})`));
+
+  return (
+    <div className="no-print overflow-hidden rounded-2xl border border-purple-200/90 bg-gradient-to-br from-purple-50/65 via-white to-sky-50/55 shadow-xs dark:border-purple-900/70 dark:from-purple-950/30 dark:via-slate-900/85 dark:to-sky-950/20">
+      {/* 顶栏 */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-purple-100 px-4 py-2.5 dark:border-purple-900/50">
+        <div className="flex items-center gap-2">
+          <span className="inline-flex items-center gap-1 rounded-md bg-purple-600 px-2 py-0.5 text-[10px] font-bold text-white">
+            <Sparkles className="h-3 w-3" />
+            Q6 自然连接动画
+          </span>
+          <span className="text-xs font-bold text-slate-900 sm:text-sm dark:text-white">
+            用「学生表 ⋈ 社团表」4 步看懂打标签 + 笛卡尔积配对
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => jump(step - 1)}
+            className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+          >
+            <SkipBack className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setPlaying((v) => !v)}
+            className="inline-flex items-center gap-1 rounded-lg bg-purple-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-purple-700"
+          >
+            {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+            {playing ? '暂停' : '自动播放'}
+          </button>
+          <button
+            type="button"
+            onClick={() => jump(step + 1)}
+            className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+          >
+            <SkipForward className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setStep(0);
+              setPlaying(true);
+            }}
+            className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      </div>
+
+      {/* 步骤条 + 例子切换 */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-purple-100/80 bg-white/70 px-4 py-2 dark:border-purple-900/40 dark:bg-slate-950/40">
+        <div className="flex flex-wrap gap-1.5">
+          {Q6_STEPS.map((s) => (
+            <button
+              key={s.idx}
+              type="button"
+              onClick={() => jump(s.idx)}
+              className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
+                step === s.idx
+                  ? 'bg-purple-600 text-white shadow-2xs'
+                  : 'bg-slate-100 text-slate-600 hover:bg-purple-100 dark:bg-slate-800 dark:text-slate-400'
+              }`}
+            >
+              {s.idx + 1}. {s.short}
+            </button>
+          ))}
+        </div>
+
+        <div className="inline-flex rounded-lg bg-slate-100 p-0.5 text-[11px] dark:bg-slate-800">
+          {(['club', 'abstract'] as const).map((k) => (
+            <button
+              key={k}
+              type="button"
+              onClick={() => setDsKey(k)}
+              className={`rounded-md px-2 py-0.5 font-semibold transition ${
+                dsKey === k
+                  ? 'bg-white text-purple-700 shadow-2xs dark:bg-slate-700 dark:text-purple-200'
+                  : 'text-slate-500 dark:text-slate-400'
+              }`}
+            >
+              {JOIN_DATASETS[k].tab}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-3 p-4">
+        <div className="rounded-xl border border-purple-200/70 bg-white/90 px-3.5 py-2.5 dark:border-purple-900/50 dark:bg-slate-950/60">
+          <div className="text-xs font-bold text-purple-800 sm:text-sm dark:text-purple-300">
+            {cur.title}
+          </div>
+          <p className="mt-1 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+            {cur.desc}
+          </p>
+        </div>
+
+        {/* 动画舞台 */}
+        {step <= 1 ? (
+          <div className="grid gap-3 md:grid-cols-2">
+            {/* R 表 / Map R */}
+            <div className="rounded-xl border-2 border-sky-300 bg-sky-50/50 p-3 dark:border-sky-800 dark:bg-sky-950/25">
+              <div className="mb-2 text-[11px] font-bold text-sky-900 dark:text-sky-200">
+                {ds.rTitle}
+              </div>
+              <div className="space-y-1.5 font-mono text-[11px]">
+                {ds.rRows.map((row) => (
+                  <div
+                    key={`${row.a}-${row.b}`}
+                    className="flex items-center justify-between gap-2 rounded-lg bg-white px-2.5 py-1.5 shadow-2xs dark:bg-slate-900"
+                  >
+                    <span>
+                      ({row.a}, <strong className="text-amber-600">{row.b}</strong>)
+                    </span>
+                    {step === 1 && (
+                      <span className="inline-flex items-center gap-1 font-bold text-sky-700 dark:text-sky-300">
+                        <ArrowRight className="h-3 w-3" />
+                        &lt;<span className="text-amber-600">{row.b}</span>, (&quot;R&quot;, {row.a})&gt;
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* S 表 / Map S */}
+            <div className="rounded-xl border-2 border-emerald-300 bg-emerald-50/50 p-3 dark:border-emerald-800 dark:bg-emerald-950/25">
+              <div className="mb-2 text-[11px] font-bold text-emerald-900 dark:text-emerald-200">
+                {ds.sTitle}
+              </div>
+              <div className="space-y-1.5 font-mono text-[11px]">
+                {ds.sRows.map((row) => (
+                  <div
+                    key={`${row.b}-${row.c}`}
+                    className="flex items-center justify-between gap-2 rounded-lg bg-white px-2.5 py-1.5 shadow-2xs dark:bg-slate-900"
+                  >
+                    <span>
+                      (<strong className="text-amber-600">{row.b}</strong>, {row.c})
+                    </span>
+                    {step === 1 && (
+                      <span className="inline-flex items-center gap-1 font-bold text-emerald-700 dark:text-emerald-300">
+                        <ArrowRight className="h-3 w-3" />
+                        &lt;<span className="text-amber-600">{row.b}</span>, (&quot;S&quot;, {row.c})&gt;
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="grid gap-2.5 md:grid-cols-3">
+            {/* Key = 1 (匹配成功) */}
+            <div
+              className={`rounded-xl border-2 p-3 transition-all ${
+                step === 3
+                  ? 'border-emerald-500 bg-emerald-50/75 shadow-md ring-2 ring-emerald-300/60 dark:bg-emerald-950/35'
+                  : 'border-amber-400 bg-amber-50/60 dark:bg-amber-950/25'
+              }`}
+            >
+              <div className="mb-2 flex items-center justify-between gap-1 text-[11px] font-bold">
+                <span className="text-amber-800 dark:text-amber-300">
+                  {ds.keyName} = 1
+                </span>
+                <span className="rounded bg-emerald-600 px-1.5 py-0.5 text-[10px] text-white">
+                  {step === 3 ? '2×2 = 4 条' : 'R/S 都齐!'}
+                </span>
+              </div>
+              <div className="space-y-1 font-mono text-[10px]">
+                <div className="rounded bg-sky-100/90 px-2 py-1 text-sky-900 dark:bg-sky-950/80 dark:text-sky-200">
+                  listR = [{matchedR.map((r) => r.a).join(', ')}]
+                </div>
+                <div className="rounded bg-emerald-100/90 px-2 py-1 text-emerald-900 dark:bg-emerald-950/80 dark:text-emerald-200">
+                  listS = [{matchedS.map((s) => s.c).join(', ')}]
+                </div>
+              </div>
+              {step === 3 && (
+                <div className="mt-2 space-y-1 border-t border-emerald-200/80 pt-2 font-mono text-[10px] font-bold text-emerald-900 dark:border-emerald-800 dark:text-emerald-200">
+                  {pairs.map((p) => (
+                    <div key={p} className="rounded bg-white/90 px-2 py-0.5 dark:bg-slate-900">
+                      ✓ {p}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Key = 2 (缺 S) */}
+            <div className="rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/70 p-3 opacity-80 dark:border-slate-700 dark:bg-slate-900/50">
+              <div className="mb-2 flex items-center justify-between gap-1 text-[11px] font-bold">
+                <span className="text-slate-600 dark:text-slate-300">{ds.keyName} = 2</span>
+                {step === 3 && (
+                  <span className="rounded bg-rose-100 px-1.5 py-0.5 text-[10px] text-rose-700 dark:bg-rose-950 dark:text-rose-300">
+                    丢弃!
+                  </span>
+                )}
+              </div>
+              <div className="space-y-1 font-mono text-[10px]">
+                <div className="rounded bg-sky-100/80 px-2 py-1 text-sky-900 dark:bg-sky-950/60 dark:text-sky-200">
+                  listR = [{ds.rRows[2].a}]
+                </div>
+                <div className="rounded bg-rose-50 px-2 py-1 text-rose-600 dark:bg-rose-950/40 dark:text-rose-300">
+                  listS = []（空）
+                </div>
+              </div>
+              <p className="mt-2 text-[10px] leading-relaxed text-slate-500 dark:text-slate-400">
+                {ds.drop2}
+              </p>
+            </div>
+
+            {/* Key = 3 (缺 R) */}
+            <div className="rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/70 p-3 opacity-80 dark:border-slate-700 dark:bg-slate-900/50">
+              <div className="mb-2 flex items-center justify-between gap-1 text-[11px] font-bold">
+                <span className="text-slate-600 dark:text-slate-300">{ds.keyName} = 3</span>
+                {step === 3 && (
+                  <span className="rounded bg-rose-100 px-1.5 py-0.5 text-[10px] text-rose-700 dark:bg-rose-950 dark:text-rose-300">
+                    丢弃!
+                  </span>
+                )}
+              </div>
+              <div className="space-y-1 font-mono text-[10px]">
+                <div className="rounded bg-rose-50 px-2 py-1 text-rose-600 dark:bg-rose-950/40 dark:text-rose-300">
+                  listR = []（空）
+                </div>
+                <div className="rounded bg-emerald-100/80 px-2 py-1 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200">
+                  listS = [{ds.sRows[2].c}]
+                </div>
+              </div>
+              <p className="mt-2 text-[10px] leading-relaxed text-slate-500 dark:text-slate-400">
+                {ds.drop3}
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};

@@ -15,6 +15,7 @@ import { PptQaSection } from '../../components/PptQaSection';
 import {
   MrQ2KvAnimation,
   MrQ3WorkflowAnimation,
+  MrQ6JoinAnimation,
 } from '../../components/labs/MapReduceQaAnimations';
 
 const COMPARE_ROWS: CompareRow[] = [
@@ -249,6 +250,7 @@ export const Ch07Page: React.FC<ChapterPageProps> = ({
         itemWidgets={{
           'c7-2': <MrQ2KvAnimation />,
           'c7-3': <MrQ3WorkflowAnimation />,
+          'c7-6': <MrQ6JoinAnimation />,
         }}
       />
     </div>
