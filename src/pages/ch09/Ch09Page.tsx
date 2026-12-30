@@ -12,6 +12,15 @@ import { GlossaryCard } from '../../components/GlossaryCard';
 import { IndustrialSourceCard } from '../../components/IndustrialSourceCard';
 import { NotebookCard } from '../../components/NotebookCard';
 import { PptQaSection } from '../../components/PptQaSection';
+import {
+  SparkQ1CompareDiagram,
+  SparkQ2EcosystemDiagram,
+  SparkQ3RddDagDiagram,
+  SparkQ4TransActionDiagram,
+  SparkQ5ApiMapDiagram,
+  SparkQ6LazyDagDiagram,
+  SparkQ7StageSplitDiagram,
+} from '../../components/labs/SparkQaDiagrams';
 import { SourceBadge } from '../../components/SourceBadge';
 
 const COMPARE_ROWS: CompareRow[] = [
@@ -263,6 +272,15 @@ export const Ch09Page: React.FC<ChapterPageProps> = ({
         prevChapter={{ route: 'ch07', label: '第 7 章 · MapReduce' }}
         nextChapter={{ route: 'ch10', label: '第 10 章 · 流计算' }}
         onNavigate={onNavigate}
+        itemWidgets={{
+          'c9-1': <SparkQ1CompareDiagram />,
+          'c9-2': <SparkQ2EcosystemDiagram />,
+          'c9-3': <SparkQ3RddDagDiagram />,
+          'c9-4': <SparkQ4TransActionDiagram />,
+          'c9-5': <SparkQ5ApiMapDiagram />,
+          'c9-6': <SparkQ6LazyDagDiagram />,
+          'c9-7': <SparkQ7StageSplitDiagram />,
+        }}
       />
     </div>
   );
