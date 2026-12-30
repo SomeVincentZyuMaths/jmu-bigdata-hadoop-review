@@ -12,8 +12,8 @@ import {
   Sun,
 } from 'lucide-react';
 import type { ThemeMode } from '../hooks/useTheme';
-import type { StudyMode } from '../hooks/useStudyMode';
 import type { AppRoute } from '../data/chapters';
+import { OnThisPageDropdown } from './OnThisPageDropdown';
 
 interface TopBarProps {
   route: AppRoute;
@@ -25,8 +25,6 @@ interface TopBarProps {
   onOpenMobileSidebar: () => void;
   recallMode: boolean;
   onToggleRecall: () => void;
-  studyMode: StudyMode;
-  onStudyModeChange: (m: StudyMode) => void;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
@@ -39,8 +37,6 @@ export const TopBar: React.FC<TopBarProps> = ({
   onOpenMobileSidebar,
   recallMode,
   onToggleRecall,
-  studyMode,
-  onStudyModeChange,
 }) => {
   return (
     <header className="no-print sticky top-0 z-40 flex h-14 items-center justify-between gap-2 border-b border-slate-200 bg-white/90 px-3 backdrop-blur sm:px-4 dark:border-slate-800 dark:bg-slate-950/85">
@@ -101,32 +97,8 @@ export const TopBar: React.FC<TopBarProps> = ({
       </div>
 
       <div className="flex items-center gap-1.5 sm:gap-2">
-        {/* 三态学习视角切换 */}
-        {route !== 'hub' && route !== 'compare' && (
-          <div
-            className="hidden items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-[11px] sm:inline-flex dark:border-slate-800 dark:bg-slate-900"
-            title="切换讲解视角：小白通俗讲 / 严谨教材口径 / 考前一句话"
-          >
-            {([
-              ['novice', '小白讲'],
-              ['exam', '教材口径'],
-              ['oneliner', '一句话'],
-            ] as const).map(([m, label]) => (
-              <button
-                key={m}
-                type="button"
-                onClick={() => onStudyModeChange(m)}
-                className={`rounded-md px-2 py-1 font-medium transition ${
-                  studyMode === m
-                    ? 'bg-white text-slate-900 shadow-xs dark:bg-sky-600 dark:text-white'
-                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        )}
+        {/* VitePress 风格本页目录跳转 */}
+        <OnThisPageDropdown routeKey={route} />
 
         {/* 全站背诵遮罩 */}
         {route !== 'hub' && (

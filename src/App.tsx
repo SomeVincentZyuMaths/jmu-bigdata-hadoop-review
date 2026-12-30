@@ -100,8 +100,6 @@ export default function App() {
         onOpenMobileSidebar={() => setMobileOpen(true)}
         recallMode={recallMode}
         onToggleRecall={() => setRecallMode((v) => !v)}
-        studyMode={studyMode}
-        onStudyModeChange={setStudyMode}
       />
 
       <div className="flex">
